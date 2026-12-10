@@ -33,7 +33,7 @@ This repository compares three distinct neural network freezing strategies for t
 ### Google Colab (Recommended)
 1. Upload the `.ipynb` file to your Google Drive or open it directly from your GitHub account.
 2. Under **Runtime** > **Change runtime type**, select **T4 GPU** (or any available GPU accelerator).
-3. Run all cells. The notebook will automatically set `FAST_RUN = False` to execute the full training run in under 45 minutes on a GPU.
+3. Run all cells. The notebook defaults to the full comparison when CUDA is available. Runtime depends on your accelerator and download speed.
 
 ### Local Execution (CPU / GPU)
 1. Clone the repository:
@@ -43,24 +43,19 @@ This repository compares three distinct neural network freezing strategies for t
    ```
 2. Install the dependencies:
    ```bash
-   pip install torch torchvision seaborn scikit-learn tqdm pandas matplotlib
+   python -m pip install "torch>=2.0" torchvision seaborn scikit-learn tqdm pandas matplotlib
    ```
-3. Open the notebook in Jupyter Notebook or VS Code, or convert it to a script and run:
-   ```bash
-   python resnet50_transfer_learning_cifar_colab.ipynb
-   ```
-   *Note: If no CUDA GPU is detected, the script will automatically activate `FAST_RUN = True` mode, executing a lightweight dry-run to verify the pipeline in minutes.*
+3. Open the notebook in Jupyter or VS Code. A notebook is not a Python script; do not invoke it as `python notebook.ipynb`. Without CUDA, the notebook uses a smaller real-data run by default, which still downloads CIFAR and pretrained weights.
 
----
+## Offline verification
 
-## 📊 Results Summary
+```sh
+python scripts/smoke_notebook.py
+```
 
-The experiments evaluate test accuracy across the three strategies:
-* **Fully Frozen:** Fastest to execute, useful as a solid baseline.
-* **Partially Frozen:** Strong balance between computation time and accuracy.
-* **Fully Trainable:** Highest flexibility, achieving the highest final accuracy at the cost of longer computation time.
+The smoke script executes the actual notebook, except its dependency-install cell, on generated inputs with randomly initialized weights and temporary checkpoints. It verifies training, reporting, and checkpoint loading for all three modes. No datasets or weights are downloaded and its scores are not an accuracy benchmark.
 
----
+For a real experiment, the notebook reports metrics for all three modes and selects the final example model using validation loss, not the held-out test score. No published winner, training time, or accuracy is claimed here.
 
 ## 💳 License
 No LICENSE file has been added to this repository yet, so no license is currently granted. Add one before reusing this code.
